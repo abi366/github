@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Openly | Aptitude Training</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .quiz-option {
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 0.75rem;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .quiz-option.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .feedback-card {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 1rem;
+            display: none;
+        }
+
+        .feedback-correct {
+            border: 1px solid var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.1);
+            color: #d1fae5;
+        }
+
+        .feedback-wrong {
+            border: 1px solid var(--accent-rose);
+            background: rgba(244, 63, 94, 0.1);
+            color: #fee2e2;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar glass">
+            <h2 class="auth-title" style="font-size: 1.5rem; margin-bottom: 2rem;">Openly</h2>
+            <nav style="display: flex; flex-direction: column; gap: 0.5rem; flex: 1;">
+                <a href="dashboard.html" class="btn btn-outline" style="justify-content: flex-start;"><i
+                        class="fas fa-home"></i> Home</a>
+                <a href="courses.html" class="btn btn-outline" style="justify-content: flex-start;"><i
+                        class="fas fa-book-open"></i> Courses</a>
+                <a href="experiments.html" class="btn btn-outline" style="justify-content: flex-start;"><i
+                        class="fas fa-vial"></i> Experiments</a>
+                <a href="games.html" class="btn btn-outline" style="justify-content: flex-start;"><i
+                        class="fas fa-gamepad"></i> Gamification</a>
+                <a href="ai_quiz.html" class="btn btn-outline" style="justify-content: flex-start;"><i
+                        class="fas fa-magic"></i> AI Quizzes</a>
+                <a href="aptitude.html" class="btn btn-outline"
+                    style="justify-content: flex-start; background: var(--glass-border);"><i class="fas fa-brain"></i>
+                    Aptitude</a>
+                <a href="resume_analyzer.html" class="btn btn-outline" style="justify-content: flex-start;"><i
+                        class="fas fa-file-invoice"></i> Resume AI</a>
+                <a href="performance.html" class="btn btn-outline" style="justify-content: flex-start;"><i
+                        class="fas fa-chart-line"></i> Performance</a>
+            </nav>
+            <button onclick="logout()" class="btn btn-outline"
+                style="margin-top: auto; color: var(--accent-rose); border-color: rgba(244, 63, 94, 0.2);"><i
+                    class="fas fa-sign-out-alt"></i> Logout</button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header style="margin-bottom: 3rem;">
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
+                    <i class="fas fa-brain" style="color: var(--secondary); font-size: 2rem;"></i>
+                    <h1 style="font-size: 2.5rem;">Aptitude Training</h1>
+                </div>
+                <p style="color: var(--text-muted);">Sharpen your logical reasoning and problem-solving skills.</p>
+            </header>
+
+            <div id="quizSetup" class="glass glass-card animate-fade-in"
+                style="max-width: 600px; margin: 0 auto; text-align: center;">
+                <h2 style="margin-bottom: 1.5rem;">Ready to Challenge Yourself?</h2>
+                <div class="input-group" style="text-align: left;">
+                    <label>Select Topic</label>
+                    <select id="quizTopic">
+                        <option value="logical">Logical Reasoning</option>
+                        <option value="quantitative">Quantitative Aptitude</option>
+                        <option value="verbal">Verbal Ability</option>
+                    </select>
+                </div>
+                <button onclick="startQuiz()" class="btn btn-primary"
+                    style="width: 100%; justify-content: center; margin-top: 1rem;">Start Aptitude Test <i
+                        class="fas fa-play"></i></button>
+            </div>
+
+            <div id="quizContainer" style="display: none; max-width: 800px; margin: 0 auto;">
+                <div class="glass glass-card animate-fade-in">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 2rem;">
+                        <span id="quizProgress" style="color: var(--text-muted);">Question 1 of 10</span>
+                        <span id="quizScore" style="color: var(--primary);">Score: 0</span>
+                    </div>
+
+                    <h3 id="questionText" style="font-size: 1.25rem; margin-bottom: 2rem;">Question text goes here?</h3>
+
+                    <div id="optionsContainer">
+                        <!-- Options injected here -->
+                    </div>
+
+                    <div id="aiFeedback" class="feedback-card">
+                        <p id="feedbackMessage"></p>
+                    </div>
+
+                    <button id="nextBtn" onclick="handleNext()" class="btn btn-primary"
+                        style="width: 100%; justify-content: center; margin-top: 2rem; display: none;">Next Question <i
+                            class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div id="quizResult" style="display: none; max-width: 600px; margin: 0 auto; text-align: center;">
+                <div class="glass glass-card animate-fade-in">
+                    <i class="fas fa-medal" style="font-size: 4rem; color: #fbbf24; margin-bottom: 1rem;"></i>
+                    <h2 style="font-size: 2rem; margin-bottom: 1rem;">Test Completed!</h2>
+                    <p id="finalScoreText" style="font-size: 1.25rem; margin-bottom: 2rem;">You scored 80%</p>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Great job! Logical reasoning is a key
+                        skill for any technical role.</p>
+                    <div style="display: flex; gap: 1rem;">
+                        <button onclick="location.reload()" class="btn btn-outline"
+                            style="flex: 1; justify-content: center;">Try Another</button>
+                        <button onclick="navigateTo('dashboard.html')" class="btn btn-primary"
+                            style="flex: 1; justify-content: center;">Back to Dashboard</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="aptitude.js"></script>
+    <script>
+        function logout() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+
+</html>
